@@ -55,7 +55,7 @@ export function DisasterMapView({
     <View style={styles.container}>
       <MapView
         ref={mapRef}
-        style={StyleSheet.absoluteFillObject}
+        style={StyleSheet.absoluteFill}
         region={region}
         showsUserLocation
         showsMyLocationButton={false}

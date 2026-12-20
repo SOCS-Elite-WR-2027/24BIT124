@@ -1,21 +1,21 @@
 import React from 'react';
 import { SafeAreaView, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { AppButton, Badge, Card } from '../components/UI';
-import { EMERGENCY_CATEGORIES, SOS_STATUS_STEPS } from '../constants';
+import { EMERGENCY_CATEGORIES, EMERGENCY_NUMBERS, SOS_STATUS_STEPS } from '../constants';
 import { useApp } from '../context/AppContext';
 import { useData } from '../context/DataContext';
 import { RADIUS, SPACING } from '../theme';
-import { RootStackParamList } from '../types';
 import { callPhoneNumber, formatCoords, formatDateTime } from '../utils/format';
 
-type Props = NativeStackScreenProps<RootStackParamList, 'SosConfirmation'>;
-
-export function SosConfirmationScreen({ route, navigation }: Props) {
+export function SosConfirmationScreen() {
+  const params = useLocalSearchParams<{ requestId?: string }>();
+  const router = useRouter();
+  const requestId = Array.isArray(params.requestId) ? params.requestId[0] : params.requestId;
   const { colors, t, fontScale } = useApp();
   const { emergencyRequests } = useData();
-  const request = emergencyRequests.find((r) => r.request_id === route.params.requestId);
+  const request = emergencyRequests.find((r) => r.request_id === requestId);
 
   if (!request) {
     return (
@@ -24,7 +24,7 @@ export function SosConfirmationScreen({ route, navigation }: Props) {
           <Text style={{ color: colors.text, fontWeight: '700', marginBottom: 16 }}>
             SOS request not found.
           </Text>
-          <AppButton title="Go Home" onPress={() => navigation.navigate('MainTabs')} />
+          <AppButton title="Go Home" onPress={() => router.replace('/home')} />
         </View>
       </SafeAreaView>
     );
@@ -89,9 +89,9 @@ export function SosConfirmationScreen({ route, navigation }: Props) {
 
         {/* Direct Call CTA */}
         <AppButton
-          title="CALL 112 EMERGENCY NOW"
+          title={`CALL ${EMERGENCY_NUMBERS[0].number} EMERGENCY NOW`}
           icon="phone-alert"
-          onPress={() => callPhoneNumber('112')}
+          onPress={() => callPhoneNumber(EMERGENCY_NUMBERS[0].number)}
           style={{ marginBottom: SPACING.md, minHeight: 54 }}
         />
 
@@ -191,7 +191,7 @@ export function SosConfirmationScreen({ route, navigation }: Props) {
           <AppButton
             title="Return to Home Dashboard"
             variant="outline"
-            onPress={() => navigation.navigate('MainTabs')}
+            onPress={() => router.replace('/home')}
           />
         </View>
       </ScrollView>

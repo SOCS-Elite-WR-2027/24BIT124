@@ -55,6 +55,7 @@ create table public.rescue_teams (
   current_latitude double precision,
   current_longitude double precision,
   availability_status availability_status not null default 'available',
+  base_area text not null default 'Field operations',
   assigned_requests uuid[] not null default '{}',
   contact_phone text,
   created_at timestamptz not null default now(),
@@ -302,7 +303,41 @@ create policy "push_tokens_own" on public.push_tokens
 -- ============================================================
 -- STORAGE BUCKET FOR DISASTER MEDIA
 -- ============================================================
--- Create a bucket named 'disaster-media' in Supabase Storage (private or public read).
--- Suggested policy:
---   INSERT: authenticated users, folder = auth.uid()::text
---   SELECT: authenticated users or public for verified reports
+-- The app calls getPublicUrl() for uploaded evidence, so this starter bucket
+-- is public-read. Use signed URLs and a private bucket before handling
+-- sensitive evidence in production.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'disaster-media',
+  'disaster-media',
+  true,
+  10485760,
+  array[
+    'image/jpeg',
+    'image/png',
+    'image/webp',
+    'video/mp4',
+    'video/quicktime'
+  ]
+)
+on conflict (id) do update
+set public = excluded.public,
+    file_size_limit = excluded.file_size_limit,
+    allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "disaster_media_insert_own" on storage.objects;
+create policy "disaster_media_insert_own"
+on storage.objects
+for insert
+to authenticated
+with check (
+  bucket_id = 'disaster-media'
+  and (storage.foldername(name))[1] = auth.uid()::text
+);
+
+drop policy if exists "disaster_media_public_read" on storage.objects;
+create policy "disaster_media_public_read"
+on storage.objects
+for select
+using (bucket_id = 'disaster-media');
+

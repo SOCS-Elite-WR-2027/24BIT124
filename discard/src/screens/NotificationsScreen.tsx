@@ -1,17 +1,15 @@
 import React from 'react';
 import { SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Badge, Card, EmptyState } from '../components/UI';
 import { useApp } from '../context/AppContext';
 import { useData } from '../context/DataContext';
 import { getSeverityColor, SPACING } from '../theme';
-import { RootStackParamList } from '../types';
 import { formatTimeAgo } from '../utils/format';
 
-type Props = NativeStackScreenProps<RootStackParamList, 'Notifications'>;
-
-export function NotificationsScreen({ navigation }: Props) {
+export function NotificationsScreen() {
+  const router = useRouter();
   const { colors, t } = useApp();
   const { notifications, markNotificationRead, markAllNotificationsRead } = useData();
 
@@ -39,9 +37,12 @@ export function NotificationsScreen({ navigation }: Props) {
                 onPress={async () => {
                   await markNotificationRead(n.id);
                   if (n.category === 'alert' && n.related_id) {
-                    navigation.navigate('AlertDetails', { alertId: n.related_id });
+                    router.push({ pathname: '/alert-details', params: { alertId: n.related_id } });
                   } else if (n.category === 'sos' && n.related_id) {
-                    navigation.navigate('SosConfirmation', { requestId: n.related_id });
+                    router.push({
+                      pathname: '/sos-confirmation',
+                      params: { requestId: n.related_id },
+                    });
                   }
                 }}
               >

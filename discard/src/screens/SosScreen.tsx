@@ -8,25 +8,28 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { AppButton, Card, Chip, DemoBanner, InputField } from '../components/UI';
 import { EMERGENCY_CATEGORIES, EMERGENCY_NUMBERS } from '../constants';
 import { useApp } from '../context/AppContext';
 import { useData } from '../context/DataContext';
 import { RADIUS, SPACING } from '../theme';
-import { EmergencyCategory, RootStackParamList, SeverityLevel } from '../types';
+import { EmergencyCategory, SeverityLevel } from '../types';
 import { callPhoneNumber, formatCoords } from '../utils/format';
 
-type Props = NativeStackScreenProps<RootStackParamList, 'Sos'>;
-
-export function SosScreen({ route, navigation }: Props) {
+export function SosScreen() {
+  const params = useLocalSearchParams<{ preselectedCategory?: string }>();
+  const router = useRouter();
+  const preselectedCategory = Array.isArray(params.preselectedCategory)
+    ? params.preselectedCategory[0]
+    : params.preselectedCategory;
   const { user, colors, t, isDemoMode, fontScale } = useApp();
   const { userCoords, userAddress, locationPermissionGranted, refreshLocation, submitSosRequest } =
     useData();
 
   const [category, setCategory] = useState<EmergencyCategory>(
-    route.params?.preselectedCategory || 'medical'
+    (preselectedCategory as EmergencyCategory) || 'medical'
   );
   const [severity, setSeverity] = useState<SeverityLevel>('critical');
   const [description, setDescription] = useState('');
@@ -74,7 +77,7 @@ export function SosScreen({ route, navigation }: Props) {
               description: description.trim() || 'Immediate emergency assistance requested.',
               severity,
             });
-            navigation.replace('SosConfirmation', { requestId: req.request_id });
+            router.replace({ pathname: '/sos-confirmation', params: { requestId: req.request_id } });
           } catch (err) {
             Alert.alert(
               'SOS Delivery Failed',

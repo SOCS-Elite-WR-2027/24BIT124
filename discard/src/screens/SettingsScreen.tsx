@@ -81,7 +81,7 @@ export function SettingsScreen() {
                 { code: 'en', label: 'English' },
                 { code: 'ta', label: 'தமிழ் (Tamil)' },
                 { code: 'hi', label: 'हिन्दी (Hindi)' },
-              ] as Array<{ code: LanguageCode; label: string }>
+              ] as { code: LanguageCode; label: string }[]
             ).map((l) => (
               <Chip
                 key={l.code}

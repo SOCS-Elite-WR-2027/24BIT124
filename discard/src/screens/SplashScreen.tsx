@@ -1,28 +1,26 @@
 import React, { useEffect } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useApp } from '../context/AppContext';
-import { RootStackParamList } from '../types';
 
-type Props = NativeStackScreenProps<RootStackParamList, 'Splash'>;
-
-export function SplashScreen({ navigation }: Props) {
+export function SplashScreen() {
+  const router = useRouter();
   const { ready, onboarded, user, colors } = useApp();
 
   useEffect(() => {
     if (!ready) return;
     const timer = setTimeout(() => {
       if (!onboarded) {
-        navigation.replace('Onboarding');
+        router.replace('/onboarding');
       } else if (!user) {
-        navigation.replace('Login');
+        router.replace('/login');
       } else {
-        navigation.replace('MainTabs');
+        router.replace('/home');
       }
     }, 900);
     return () => clearTimeout(timer);
-  }, [ready, onboarded, user, navigation]);
+  }, [ready, onboarded, user, router]);
 
   return (
     <View style={[styles.container, { backgroundColor: colors.secondary }]}>

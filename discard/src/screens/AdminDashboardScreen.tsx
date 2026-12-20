@@ -134,7 +134,7 @@ export function AdminDashboardScreen() {
     await Share.share({ message: JSON.stringify(summary, null, 2) }).catch(() => {});
   };
 
-  const tabs: Array<{ key: AdminTab; label: string }> = [
+  const tabs: { key: AdminTab; label: string }[] = [
     { key: 'overview', label: 'Analytics' },
     { key: 'reports', label: 'Reports' },
     { key: 'alerts', label: 'Alerts' },

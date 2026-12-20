@@ -1,13 +1,10 @@
 import React, { useState } from 'react';
 import { SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { AppButton } from '../components/UI';
 import { useApp } from '../context/AppContext';
 import { RADIUS, SPACING } from '../theme';
-import { RootStackParamList } from '../types';
-
-type Props = NativeStackScreenProps<RootStackParamList, 'Onboarding'>;
 
 const SLIDES = [
   {
@@ -30,14 +27,15 @@ const SLIDES = [
   },
 ];
 
-export function OnboardingScreen({ navigation }: Props) {
+export function OnboardingScreen() {
+  const router = useRouter();
   const { colors, completeOnboarding, fontScale } = useApp();
   const [index, setIndex] = useState(0);
   const slide = SLIDES[index];
 
   const handleFinish = async () => {
     await completeOnboarding();
-    navigation.replace('Login');
+    router.replace('/login');
   };
 
   return (

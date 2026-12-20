@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
 import { useColorScheme } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { STORAGE_KEYS } from '../constants';
@@ -143,6 +143,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const persistUser = async (profile: UserProfile | null) => {
     setUser(profile);
+    // Supabase owns the session. Only cache a local profile in demo mode.
+    if (getSupabaseClient()) {
+      await AsyncStorage.removeItem(STORAGE_KEYS.SESSION_USER);
+      return;
+    }
     if (profile) {
       await AsyncStorage.setItem(STORAGE_KEYS.SESSION_USER, JSON.stringify(profile));
     } else {
@@ -434,8 +439,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const colors = isDark ? DARK_COLORS : LIGHT_COLORS;
   const fontScale = largeText ? 1.15 : 1.0;
 
-  const value = useMemo<AppContextValue>(
-    () => ({
+  const value: AppContextValue = {
       ready,
       onboarded,
       completeOnboarding,
@@ -461,10 +465,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       logout,
       addEmergencyContact,
       removeEmergencyContact,
-      updateUserProfile,
-    }),
-    [ready, onboarded, user, colors, isDark, themeMode, language, largeText, fontScale, notifPrefs]
-  );
+    updateUserProfile,
+  };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }

@@ -8,23 +8,26 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { CompositeScreenProps } from '@react-navigation/native';
-import { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { AppButton, Badge, Card, InputField, SectionHeader } from '../components/UI';
 import { ROLE_COLORS, ROLE_LABELS } from '../constants';
 import { useApp } from '../context/AppContext';
 import { RADIUS, SPACING } from '../theme';
-import { MainTabParamList, RootStackParamList } from '../types';
 import { callPhoneNumber } from '../utils/format';
 
-type Props = CompositeScreenProps<
-  BottomTabScreenProps<MainTabParamList, 'Profile'>,
-  NativeStackScreenProps<RootStackParamList>
->;
+const MENU_HREFS: Record<string, string> = {
+  AdminDashboard: '/admin-dashboard',
+  RescueDashboard: '/rescue-dashboard',
+  VolunteerDashboard: '/volunteer-dashboard',
+  ShelterFinder: '/shelter-finder',
+  SafetyGuidelines: '/safety-guidelines',
+  Notifications: '/notifications',
+  Settings: '/settings',
+};
 
-export function ProfileScreen({ navigation }: Props) {
+export function ProfileScreen() {
+  const router = useRouter();
   const {
     user,
     colors,
@@ -64,7 +67,7 @@ export function ProfileScreen({ navigation }: Props) {
         style: 'destructive',
         onPress: async () => {
           await logout();
-          navigation.reset({ index: 0, routes: [{ name: 'Login' }] });
+          router.replace('/login');
         },
       },
     ]);
@@ -164,7 +167,7 @@ export function ProfileScreen({ navigation }: Props) {
           {menuLinks.map((item, idx) => (
             <TouchableOpacity
               key={item.label}
-              onPress={() => navigation.navigate(item.screen)}
+              onPress={() => router.push(MENU_HREFS[item.screen])}
               style={[
                 styles.menuRow,
                 idx < menuLinks.length - 1

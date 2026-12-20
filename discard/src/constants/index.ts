@@ -10,6 +10,12 @@ import {
 
 export const APP_NAME = 'DISCARD';
 
+// Public emergency helpline. Only digits are accepted so tel: links stay valid.
+const configuredEmergencyNumber = process.env.EXPO_PUBLIC_EMERGENCY_NUMBER?.trim() || '';
+const NATIONAL_EMERGENCY_NUMBER = /^\d{3,6}$/.test(configuredEmergencyNumber)
+  ? configuredEmergencyNumber
+  : '112';
+
 export const DEFAULT_LOCATION = {
   latitude: 13.0827,
   longitude: 80.2707,
@@ -17,19 +23,25 @@ export const DEFAULT_LOCATION = {
 };
 
 export const EMERGENCY_NUMBERS = [
-  { id: 'national', label: 'National Emergency', number: '112', icon: 'phone-alert', color: '#E53935' },
+  {
+    id: 'national',
+    label: 'National Emergency',
+    number: NATIONAL_EMERGENCY_NUMBER,
+    icon: 'phone-alert',
+    color: '#E53935',
+  },
   { id: 'ambulance', label: 'Ambulance / Medical', number: '108', icon: 'ambulance', color: '#2EAD65' },
   { id: 'fire', label: 'Fire & Rescue', number: '101', icon: 'fire-truck', color: '#F4511E' },
   { id: 'police', label: 'Police', number: '100', icon: 'shield-account', color: '#1E88E5' },
   { id: 'disaster', label: 'Disaster Helpline', number: '1070', icon: 'lifebuoy', color: '#FF9800' },
 ];
 
-export const EMERGENCY_CATEGORIES: Array<{
+export const EMERGENCY_CATEGORIES: {
   value: EmergencyCategory;
   label: string;
   icon: string;
   color: string;
-}> = [
+}[] = [
   { value: 'medical', label: 'Medical Emergency', icon: 'hospital-box', color: '#E53935' },
   { value: 'flood_rescue', label: 'Flood Rescue', icon: 'waves', color: '#1E88E5' },
   { value: 'fire', label: 'Fire Emergency', icon: 'fire', color: '#F4511E' },
@@ -39,12 +51,12 @@ export const EMERGENCY_CATEGORIES: Array<{
   { value: 'other', label: 'Other Emergency', icon: 'alert-octagon', color: '#546E7A' },
 ];
 
-export const DISASTER_CATEGORIES: Array<{
+export const DISASTER_CATEGORIES: {
   value: DisasterCategory;
   label: string;
   icon: string;
   color: string;
-}> = [
+}[] = [
   { value: 'flood', label: 'Flood', icon: 'waves', color: '#1E88E5' },
   { value: 'earthquake', label: 'Earthquake', icon: 'waveform', color: '#8D6E63' },
   { value: 'cyclone', label: 'Cyclone', icon: 'weather-hurricane', color: '#5E35B1' },
@@ -65,7 +77,7 @@ export const ALERT_CATEGORY_META: Record<AlertCategory, { label: string; icon: s
   landslide_warning: { label: 'Landslide Warning', icon: 'image-filter-hdr', color: '#6D4C41' },
 };
 
-export const SOS_STATUS_STEPS: Array<{ value: SosStatus; label: string; icon: string }> = [
+export const SOS_STATUS_STEPS: { value: SosStatus; label: string; icon: string }[] = [
   { value: 'submitted', label: 'Request Submitted', icon: 'send-check' },
   { value: 'received', label: 'Request Received', icon: 'inbox-arrow-down' },
   { value: 'team_assigned', label: 'Rescue Team Assigned', icon: 'account-group' },
@@ -82,7 +94,7 @@ export const SHELTER_FACILITY_META: Record<ShelterFacility, { label: string; ico
   accessible: { label: 'Accessible', icon: 'wheelchair-accessibility' },
 };
 
-export const VOLUNTEER_SKILLS: Array<{ value: VolunteerSkill; label: string; icon: string }> = [
+export const VOLUNTEER_SKILLS: { value: VolunteerSkill; label: string; icon: string }[] = [
   { value: 'first_aid', label: 'First Aid', icon: 'bandage' },
   { value: 'medical', label: 'Medical Assistance', icon: 'stethoscope' },
   { value: 'food_distribution', label: 'Food Distribution', icon: 'food-variant' },

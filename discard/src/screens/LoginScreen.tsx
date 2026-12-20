@@ -10,18 +10,17 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { AppButton, Card, DemoBanner, InputField } from '../components/UI';
 import { ROLE_COLORS, ROLE_LABELS } from '../constants';
 import { useApp } from '../context/AppContext';
 import { RADIUS, SPACING } from '../theme';
-import { RootStackParamList, UserRole } from '../types';
+import { UserRole } from '../types';
 import { isValidEmail, isValidPhone } from '../utils/format';
 
-type Props = NativeStackScreenProps<RootStackParamList, 'Login'>;
-
-export function LoginScreen({ navigation }: Props) {
+export function LoginScreen() {
+  const router = useRouter();
   const { colors, loginWithEmail, loginWithDemoRole, requestPasswordReset, isDemoMode, fontScale } =
     useApp();
   const [mode, setMode] = useState<'email' | 'phone'>('email');
@@ -47,7 +46,7 @@ export function LoginScreen({ navigation }: Props) {
       if (!res.ok) {
         setError(res.error || 'Login failed.');
       } else {
-        navigation.replace('MainTabs');
+        router.replace('/home');
       }
     } finally {
       setLoading(false);
@@ -60,7 +59,7 @@ export function LoginScreen({ navigation }: Props) {
       setError('Please enter a valid mobile number (10+ digits).');
       return;
     }
-    navigation.navigate('OtpVerification', { phone: phone.trim() });
+    router.push({ pathname: '/otp-verification', params: { phone: phone.trim() } });
   };
 
   const handleForgotPassword = async () => {
@@ -74,7 +73,7 @@ export function LoginScreen({ navigation }: Props) {
 
   const handleDemoAccess = async (role: UserRole) => {
     await loginWithDemoRole(role);
-    navigation.replace('MainTabs');
+    router.replace('/home');
   };
 
   return (
@@ -197,7 +196,7 @@ export function LoginScreen({ navigation }: Props) {
 
             <View style={styles.registerRow}>
               <Text style={{ color: colors.textMuted }}>New to DISCARD? </Text>
-              <TouchableOpacity onPress={() => navigation.navigate('Register')}>
+              <TouchableOpacity onPress={() => router.push('/register')}>
                 <Text style={{ color: colors.primary, fontWeight: '700' }}>Create Account</Text>
               </TouchableOpacity>
             </View>

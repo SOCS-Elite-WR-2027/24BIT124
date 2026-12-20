@@ -1,16 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import { SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { AppButton, Card, DemoBanner, InputField } from '../components/UI';
 import { useApp } from '../context/AppContext';
 import { SPACING } from '../theme';
-import { RootStackParamList } from '../types';
+import { UserRole } from '../types';
 
-type Props = NativeStackScreenProps<RootStackParamList, 'OtpVerification'>;
-
-export function OtpVerificationScreen({ route, navigation }: Props) {
-  const { phone, fullName, role } = route.params;
+export function OtpVerificationScreen() {
+  const params = useLocalSearchParams<{ phone?: string; fullName?: string; role?: string }>();
+  const router = useRouter();
+  const phone = Array.isArray(params.phone) ? params.phone[0] : params.phone || '';
+  const fullName = Array.isArray(params.fullName) ? params.fullName[0] : params.fullName;
+  const role = (Array.isArray(params.role) ? params.role[0] : params.role) as
+    | UserRole
+    | undefined;
   const { colors, verifyOtpAndSignIn, isDemoMode, fontScale } = useApp();
   const [code, setCode] = useState('');
   const [timer, setTimer] = useState(30);
@@ -31,7 +35,7 @@ export function OtpVerificationScreen({ route, navigation }: Props) {
       if (!res.ok) {
         setError(res.error || 'OTP verification failed.');
       } else {
-        navigation.replace('MainTabs');
+        router.replace('/home');
       }
     } finally {
       setLoading(false);

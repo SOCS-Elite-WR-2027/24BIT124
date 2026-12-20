@@ -88,8 +88,6 @@ export function SimpleDonutChart({
   const circumference = 2 * Math.PI * radius;
   const center = size / 2;
 
-  let cumulative = 0;
-
   return (
     <View style={styles.donutWrap}>
       <Svg width={size} height={size}>
@@ -101,11 +99,13 @@ export function SimpleDonutChart({
           strokeWidth={strokeWidth}
           fill="transparent"
         />
-        {data.map((item) => {
+        {data.map((item, index) => {
           const fraction = item.value / total;
           const dash = fraction * circumference;
-          const offset = -cumulative * circumference;
-          cumulative += fraction;
+          const previousFraction = data
+            .slice(0, index)
+            .reduce((sum, entry) => sum + entry.value / total, 0);
+          const offset = -previousFraction * circumference;
           return (
             <Circle
               key={item.label}

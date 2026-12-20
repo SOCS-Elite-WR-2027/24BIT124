@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
+import { AndroidImportance } from 'expo-notifications';
 import { getSupabaseClient, isPushConfigured } from './supabase';
 
 Notifications.setNotificationHandler({
@@ -33,7 +34,7 @@ export async function registerForPushNotificationsAsync(userId?: string): Promis
     if (Platform.OS === 'android') {
       await Notifications.setNotificationChannelAsync('critical-alerts', {
         name: 'Critical Disaster Alerts',
-        importance: Notifications.AndroidImportance.MAX,
+        importance: AndroidImportance.MAX,
         vibrationPattern: [0, 400, 200, 400],
         lightColor: '#E53935',
         bypassDnd: true,

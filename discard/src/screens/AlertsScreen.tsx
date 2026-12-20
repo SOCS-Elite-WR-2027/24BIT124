@@ -1,23 +1,17 @@
 import React, { useMemo, useState } from 'react';
 import { SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { CompositeScreenProps } from '@react-navigation/native';
-import { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Badge, Card, Chip, DemoBanner, EmptyState } from '../components/UI';
 import { ALERT_CATEGORY_META } from '../constants';
 import { useApp } from '../context/AppContext';
 import { useData } from '../context/DataContext';
 import { getSeverityColor, SPACING } from '../theme';
-import { MainTabParamList, RootStackParamList, SeverityLevel } from '../types';
+import { SeverityLevel } from '../types';
 import { formatDateTime } from '../utils/format';
 
-type Props = CompositeScreenProps<
-  BottomTabScreenProps<MainTabParamList, 'Alerts'>,
-  NativeStackScreenProps<RootStackParamList>
->;
-
-export function AlertsScreen({ navigation }: Props) {
+export function AlertsScreen() {
+  const router = useRouter();
   const { colors, t, fontScale } = useApp();
   const { alerts } = useData();
   const [priority, setPriority] = useState<'all' | SeverityLevel>('all');
@@ -61,7 +55,9 @@ export function AlertsScreen({ navigation }: Props) {
               <TouchableOpacity
                 key={alert.alert_id}
                 activeOpacity={0.82}
-                onPress={() => navigation.navigate('AlertDetails', { alertId: alert.alert_id })}
+                onPress={() =>
+                  router.push({ pathname: '/alert-details', params: { alertId: alert.alert_id } })
+                }
               >
                 <Card
                   style={{

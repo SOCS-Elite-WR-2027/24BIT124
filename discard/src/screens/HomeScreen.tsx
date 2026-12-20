@@ -7,9 +7,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { CompositeScreenProps } from '@react-navigation/native';
-import { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Badge, Card, DemoBanner, SectionHeader } from '../components/UI';
 import {
@@ -22,15 +20,16 @@ import {
 import { useApp } from '../context/AppContext';
 import { useData } from '../context/DataContext';
 import { getSeverityColor, RADIUS, SPACING } from '../theme';
-import { MainTabParamList, RootStackParamList } from '../types';
 import { callPhoneNumber, formatTimeAgo, haversineDistanceKm } from '../utils/format';
 
-type Props = CompositeScreenProps<
-  BottomTabScreenProps<MainTabParamList, 'Home'>,
-  NativeStackScreenProps<RootStackParamList>
->;
+const ROLE_HREFS: Record<string, string> = {
+  AdminDashboard: '/admin-dashboard',
+  RescueDashboard: '/rescue-dashboard',
+  VolunteerDashboard: '/volunteer-dashboard',
+};
 
-export function HomeScreen({ navigation }: Props) {
+export function HomeScreen() {
+  const router = useRouter();
   const { user, colors, t, fontScale } = useApp();
   const {
     userCoords,
@@ -70,37 +69,38 @@ export function HomeScreen({ navigation }: Props) {
       label: t.home.emergencySos,
       icon: 'alert-decagram',
       color: colors.primary,
-      onPress: () => navigation.navigate('Sos'),
+      onPress: () => router.push('/sos'),
     },
     {
       label: t.home.reportDisaster,
       icon: 'bullhorn',
       color: '#F4511E',
-      onPress: () => navigation.navigate('Report'),
+      onPress: () => router.push('/report'),
     },
     {
       label: t.home.findShelter,
       icon: 'home-heart',
       color: colors.success,
-      onPress: () => navigation.navigate('ShelterFinder'),
+      onPress: () => router.push('/shelter-finder'),
     },
     {
       label: t.home.requestRescue,
       icon: 'lifebuoy',
       color: '#1E88E5',
-      onPress: () => navigation.navigate('Sos', { preselectedCategory: 'trapped' }),
+      onPress: () =>
+        router.push({ pathname: '/sos', params: { preselectedCategory: 'trapped' } }),
     },
     {
       label: t.home.disasterUpdates,
       icon: 'bell-alert',
       color: '#5E35B1',
-      onPress: () => navigation.navigate('Alerts'),
+      onPress: () => router.push('/alerts'),
     },
     {
       label: t.home.safetyGuidelines,
       icon: 'book-open-variant',
       color: colors.warning,
-      onPress: () => navigation.navigate('SafetyGuidelines'),
+      onPress: () => router.push('/safety-guidelines'),
     },
   ];
 
@@ -142,7 +142,7 @@ export function HomeScreen({ navigation }: Props) {
             </TouchableOpacity>
           </View>
           <TouchableOpacity
-            onPress={() => navigation.navigate('Notifications')}
+            onPress={() => router.push('/notifications')}
             style={[
               styles.iconBtn,
               { backgroundColor: colors.surface, borderColor: colors.border },
@@ -166,7 +166,7 @@ export function HomeScreen({ navigation }: Props) {
         {roleTarget ? (
           <TouchableOpacity
             activeOpacity={0.85}
-            onPress={() => navigation.navigate(roleTarget.screen)}
+            onPress={() => router.push(ROLE_HREFS[roleTarget.screen])}
             style={[
               styles.roleBanner,
               {
@@ -193,7 +193,7 @@ export function HomeScreen({ navigation }: Props) {
         {/* Prominent Red Emergency SOS Hero */}
         <TouchableOpacity
           activeOpacity={0.88}
-          onPress={() => navigation.navigate('Sos')}
+          onPress={() => router.push('/sos')}
           style={[styles.sosHero, { backgroundColor: colors.primary }]}
           accessibilityRole="button"
           accessibilityLabel={t.home.emergencySos}
@@ -279,7 +279,7 @@ export function HomeScreen({ navigation }: Props) {
           title={`${t.home.activeAlerts} (${alerts.length})`}
           icon="alert-octagon"
           actionLabel={t.common.viewAll}
-          onAction={() => navigation.navigate('Alerts')}
+          onAction={() => router.push('/alerts')}
         />
         {alerts.slice(0, 2).map((alert) => {
           const meta = ALERT_CATEGORY_META[alert.disaster_type];
@@ -288,7 +288,9 @@ export function HomeScreen({ navigation }: Props) {
             <TouchableOpacity
               key={alert.alert_id}
               activeOpacity={0.82}
-              onPress={() => navigation.navigate('AlertDetails', { alertId: alert.alert_id })}
+              onPress={() =>
+                router.push({ pathname: '/alert-details', params: { alertId: alert.alert_id } })
+              }
             >
               <Card
                 style={{
@@ -324,13 +326,13 @@ export function HomeScreen({ navigation }: Props) {
           title={t.home.nearbyShelters}
           icon="home-heart"
           actionLabel={t.common.viewAll}
-          onAction={() => navigation.navigate('ShelterFinder')}
+          onAction={() => router.push('/shelter-finder')}
         />
         {nearestShelters.map((s) => (
           <TouchableOpacity
             key={s.shelter_id}
             activeOpacity={0.8}
-            onPress={() => navigation.navigate('ShelterFinder')}
+            onPress={() => router.push('/shelter-finder')}
           >
             <Card style={{ marginBottom: SPACING.sm }}>
               <View style={styles.rowBetween}>
@@ -407,7 +409,7 @@ export function HomeScreen({ navigation }: Props) {
           title={t.home.recentReports}
           icon="file-document-alert"
           actionLabel={t.common.viewAll}
-          onAction={() => navigation.navigate('Report')}
+          onAction={() => router.push('/report')}
         />
         {disasterReports.slice(0, 2).map((rep) => {
           const meta = DISASTER_CATEGORIES.find((c) => c.value === rep.disaster_type);
@@ -449,7 +451,7 @@ export function HomeScreen({ navigation }: Props) {
           title={t.home.safetyNotifications}
           icon="bell-ring"
           actionLabel={t.common.viewAll}
-          onAction={() => navigation.navigate('Notifications')}
+          onAction={() => router.push('/notifications')}
         />
         {notifications.slice(0, 2).map((n) => (
           <Card key={n.id} style={{ marginBottom: SPACING.sm }}>

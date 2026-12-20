@@ -146,7 +146,7 @@ export function DisasterMapScreen() {
     });
   }, [allPins, filter, search]);
 
-  const filters: Array<{ key: FilterKey; label: string; icon: string }> = [
+  const filters: { key: FilterKey; label: string; icon: string }[] = [
     { key: 'all', label: t.common.all, icon: 'layers' },
     { key: 'disasters', label: 'Disasters', icon: 'alert-octagon' },
     { key: 'shelters', label: 'Shelters', icon: 'home-heart' },

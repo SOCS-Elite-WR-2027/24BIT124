@@ -1,21 +1,21 @@
 import React from 'react';
 import { SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { AppButton, Badge, Card } from '../components/UI';
 import { ALERT_CATEGORY_META } from '../constants';
 import { useApp } from '../context/AppContext';
 import { useData } from '../context/DataContext';
 import { getSeverityColor, SPACING } from '../theme';
-import { RootStackParamList } from '../types';
 import { formatDateTime } from '../utils/format';
 
-type Props = NativeStackScreenProps<RootStackParamList, 'AlertDetails'>;
-
-export function AlertDetailsScreen({ route, navigation }: Props) {
+export function AlertDetailsScreen() {
+  const params = useLocalSearchParams<{ alertId?: string }>();
+  const router = useRouter();
+  const alertId = Array.isArray(params.alertId) ? params.alertId[0] : params.alertId;
   const { colors, t, fontScale } = useApp();
   const { alerts } = useData();
-  const alert = alerts.find((a) => a.alert_id === route.params.alertId);
+  const alert = alerts.find((a) => a.alert_id === alertId);
 
   if (!alert) {
     return (
@@ -92,12 +92,12 @@ export function AlertDetailsScreen({ route, navigation }: Props) {
             title="Find Nearest Safe Shelter"
             icon="home-heart"
             variant="success"
-            onPress={() => navigation.navigate('ShelterFinder')}
+            onPress={() => router.push('/shelter-finder')}
           />
           <AppButton
             title="Open Emergency SOS"
             icon="alert-decagram"
-            onPress={() => navigation.navigate('Sos')}
+            onPress={() => router.push('/sos')}
           />
         </View>
       </ScrollView>

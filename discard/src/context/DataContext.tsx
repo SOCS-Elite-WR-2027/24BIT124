@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { DEFAULT_LOCATION, STORAGE_KEYS } from '../constants';
+import { DEFAULT_LOCATION, EMERGENCY_NUMBERS, STORAGE_KEYS } from '../constants';
 import { createInitialDemoDatabase, DemoDatabase } from '../data/demoData';
 import { requestAndGetCurrentLocation } from '../services/location';
 import { scheduleLocalEmergencyNotification } from '../services/notifications';
@@ -110,6 +110,130 @@ interface DataContextValue {
 
 const DataContext = createContext<DataContextValue | undefined>(undefined);
 
+type SupabaseRow = Record<string, unknown>;
+
+function asText(value: unknown, fallback = ''): string {
+  if (typeof value === 'string') return value;
+  if (value == null) return fallback;
+  return String(value);
+}
+
+function asNumber(value: unknown, fallback: number): number {
+  const parsed = typeof value === 'number' ? value : Number(value);
+  return Number.isFinite(parsed) ? parsed : fallback;
+}
+
+function asTextArray(value: unknown): string[] {
+  if (Array.isArray(value)) {
+    return value.map((item) => asText(item)).filter((item) => item.length > 0);
+  }
+  if (typeof value === 'string') {
+    try {
+      const parsed: unknown = JSON.parse(value);
+      if (Array.isArray(parsed)) {
+        return parsed.map((item) => asText(item)).filter((item) => item.length > 0);
+      }
+    } catch {
+      // Treat malformed JSONB as an empty list.
+    }
+  }
+  return [];
+}
+
+function asIso(value: unknown, fallback = new Date().toISOString()): string {
+  return asText(value, fallback);
+}
+
+function mapAlertRow(row: SupabaseRow): DisasterAlert {
+  return {
+    alert_id: asText(row.alert_id),
+    title: asText(row.title, 'Disaster alert'),
+    description: asText(row.description),
+    disaster_type: asText(row.disaster_type, 'other') as AlertCategory,
+    affected_area: asText(row.affected_area, 'Area not specified'),
+    severity: asText(row.severity, 'medium') as SeverityLevel,
+    source: asText(row.source, 'Official source'),
+    safety_instructions: asTextArray(row.safety_instructions),
+    start_time: asIso(row.start_time),
+    end_time: row.end_time ? asIso(row.end_time) : undefined,
+    is_demo: false,
+  };
+}
+
+function mapShelterRow(row: SupabaseRow): Shelter {
+  return {
+    shelter_id: asText(row.shelter_id),
+    shelter_name: asText(row.shelter_name, 'Unnamed shelter'),
+    address: asText(row.address, 'Address not provided'),
+    latitude: asNumber(row.latitude, DEFAULT_LOCATION.latitude),
+    longitude: asNumber(row.longitude, DEFAULT_LOCATION.longitude),
+    capacity: asNumber(row.capacity, 0),
+    available_capacity: asNumber(row.available_capacity, 0),
+    facilities: asTextArray(row.facilities) as Shelter['facilities'],
+    family_friendly: row.family_friendly !== false,
+    contact_number: asText(row.contact_number, 'Not provided'),
+    is_demo: false,
+  };
+}
+
+function mapReportRow(row: SupabaseRow): DisasterReport {
+  return {
+    report_id: asText(row.report_id),
+    report_code: asText(row.report_code, asText(row.report_id).slice(0, 8).toUpperCase()),
+    user_id: asText(row.user_id),
+    reporter_name: asText(row.reporter_name, 'Verified reporter'),
+    disaster_type: asText(row.disaster_type, 'other') as DisasterCategory,
+    description: asText(row.description),
+    media_urls: asTextArray(row.media_urls),
+    latitude: asNumber(row.latitude, DEFAULT_LOCATION.latitude),
+    longitude: asNumber(row.longitude, DEFAULT_LOCATION.longitude),
+    address: asText(row.address, 'Location not provided'),
+    severity: asText(row.severity, 'medium') as SeverityLevel,
+    verification_status: asText(row.verification_status, 'pending') as VerificationStatus,
+    is_demo: false,
+    created_at: asIso(row.created_at),
+  };
+}
+
+function mapEmergencyRequestRow(row: SupabaseRow): EmergencyRequest {
+  return {
+    request_id: asText(row.request_id),
+    user_id: asText(row.user_id),
+    requester_name: asText(row.requester_name, 'Emergency caller'),
+    requester_phone: asText(row.requester_phone, 'Not provided'),
+    emergency_type: asText(row.emergency_type, 'other') as EmergencyCategory,
+    latitude: asNumber(row.latitude, DEFAULT_LOCATION.latitude),
+    longitude: asNumber(row.longitude, DEFAULT_LOCATION.longitude),
+    address: asText(row.address, 'Location not provided'),
+    description: asText(row.description),
+    severity: asText(row.severity, 'high') as SeverityLevel,
+    assigned_team_id: row.assigned_team_id ? asText(row.assigned_team_id) : undefined,
+    assigned_team_name: row.assigned_team_name ? asText(row.assigned_team_name) : undefined,
+    status: asText(row.status, 'submitted') as SosStatus,
+    delivered_to_backend: true,
+    is_demo: false,
+    created_at: asIso(row.created_at),
+    updated_at: asIso(row.updated_at, asIso(row.created_at)),
+  };
+}
+
+function mapRescueTeamRow(row: SupabaseRow): RescueTeam {
+  return {
+    team_id: asText(row.team_id),
+    team_name: asText(row.team_name, 'Unnamed rescue team'),
+    members: asTextArray(row.members),
+    current_location: {
+      latitude: asNumber(row.current_latitude, DEFAULT_LOCATION.latitude),
+      longitude: asNumber(row.current_longitude, DEFAULT_LOCATION.longitude),
+    },
+    base_area: asText(row.base_area, 'Field operations'),
+    availability_status: asText(row.availability_status, 'available') as AvailabilityStatus,
+    assigned_requests: asTextArray(row.assigned_requests),
+    contact_phone: asText(row.contact_phone, 'Not provided'),
+    is_demo: false,
+  };
+}
+
 export function DataProvider({ children }: { children: React.ReactNode }) {
   const [db, setDb] = useState<DemoDatabase>(() => createInitialDemoDatabase());
   const [loading, setLoading] = useState(true);
@@ -152,13 +276,30 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
 
           if (mounted) {
             const seed = createInitialDemoDatabase();
+            const rescueTeams = ((teamsRes.data as SupabaseRow[] | null) || []).map(
+              mapRescueTeamRow
+            );
+            const emergencyRequests = ((sosRes.data as SupabaseRow[] | null) || []).map(
+              mapEmergencyRequestRow
+            );
+
+            // The backend stores only assigned_team_id. Resolve the display name from teams.
+            emergencyRequests.forEach((request) => {
+              if (request.assigned_team_id && !request.assigned_team_name) {
+                const team = rescueTeams.find((t) => t.team_id === request.assigned_team_id);
+                if (team) request.assigned_team_name = team.team_name;
+              }
+            });
+
             setDb({
               ...seed,
-              alerts: (alertsRes.data as DisasterAlert[]) || [],
-              shelters: (sheltersRes.data as Shelter[]) || [],
-              disasterReports: (reportsRes.data as DisasterReport[]) || [],
-              emergencyRequests: (sosRes.data as EmergencyRequest[]) || [],
-              rescueTeams: (teamsRes.data as RescueTeam[]) || [],
+              alerts: ((alertsRes.data as SupabaseRow[] | null) || []).map(mapAlertRow),
+              shelters: ((sheltersRes.data as SupabaseRow[] | null) || []).map(mapShelterRow),
+              disasterReports: ((reportsRes.data as SupabaseRow[] | null) || []).map(
+                mapReportRow
+              ),
+              emergencyRequests,
+              rescueTeams,
             });
           }
         } else if (rawDb && mounted) {
@@ -263,10 +404,10 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
 
     const newNotif: AppNotification = {
       id: generateId('notif'),
-      title: delivered ? 'SOS Request Confirmed' : 'SOS Saved Locally (Demo Only)',
+      title: delivered ? 'SOS Stored in Backend' : 'SOS Saved Locally (Demo Only)',
       body: delivered
-        ? `Emergency request ${requestId.slice(0, 12)} was received by backend responders.`
-        : 'Backend is NOT connected. Call 112 / 108 directly for real emergencies.',
+        ? `Emergency request ${requestId.slice(0, 12)} was stored in the connected backend. This does not confirm responder dispatch.`
+        : `Backend is NOT connected. Call ${EMERGENCY_NUMBERS[0].number} or your local emergency number directly for real emergencies.`,
       priority: 'critical',
       category: 'sos',
       related_id: requestId,
@@ -318,7 +459,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
           t.team_id === assignedTeamId
             ? {
                 ...t,
-                availability_status: status === 'completed' ? 'available' : 'busy',
+                availability_status: (status === 'completed' ? 'available' : 'busy') as AvailabilityStatus,
                 assigned_requests: Array.from(new Set([...t.assigned_requests, requestId])),
               }
             : t

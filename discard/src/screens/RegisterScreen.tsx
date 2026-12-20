@@ -9,17 +9,16 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useRouter } from 'expo-router';
 import { AppButton, Card, Chip, DemoBanner, InputField } from '../components/UI';
 import { ROLE_LABELS } from '../constants';
 import { useApp } from '../context/AppContext';
 import { SPACING } from '../theme';
-import { RootStackParamList, UserRole } from '../types';
+import { UserRole } from '../types';
 import { isValidEmail, isValidPhone } from '../utils/format';
 
-type Props = NativeStackScreenProps<RootStackParamList, 'Register'>;
-
-export function RegisterScreen({ navigation }: Props) {
+export function RegisterScreen() {
+  const router = useRouter();
   const { colors, registerUser, isDemoMode, fontScale } = useApp();
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -64,7 +63,7 @@ export function RegisterScreen({ navigation }: Props) {
       if (!res.ok) {
         setError(res.error || 'Registration failed.');
       } else {
-        navigation.replace('MainTabs');
+        router.replace('/home');
       }
     } finally {
       setLoading(false);
@@ -122,7 +121,9 @@ export function RegisterScreen({ navigation }: Props) {
             />
 
             <Text style={[styles.label, { color: colors.textSecondary }]}>
-              Select Role {!isDemoMode ? '(Admins approve elevated roles)' : '(Demo Mode)'}
+              {isDemoMode
+                ? 'Select Role (Demo Mode)'
+                : 'Requested Role (your account starts as citizen; an admin must approve elevated roles)'}
             </Text>
             <View style={styles.chipWrap}>
               {(['citizen', 'volunteer', 'rescue_team', 'admin'] as UserRole[]).map((r) => (
@@ -165,7 +166,7 @@ export function RegisterScreen({ navigation }: Props) {
               onPress={handleRegister}
             />
 
-            <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backLink}>
+            <TouchableOpacity onPress={() => router.back()} style={styles.backLink}>
               <Text style={{ color: colors.primary, fontWeight: '700' }}>
                 Already have an account? Sign In
               </Text>
