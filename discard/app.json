@@ -1,25 +1,71 @@
 {
   "expo": {
-    "name": "discard",
+    "name": "DISCARD",
     "slug": "discard",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "image": "./assets/icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#101B2D"
+    },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.discard.disastermanagement",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "DISCARD uses your location to show nearby disasters, safe shelters, hospitals, and to send accurate GPS coordinates when you request emergency SOS assistance.",
+        "NSCameraUsageDescription": "DISCARD uses the camera so you can attach photographs or videos when reporting a disaster.",
+        "NSPhotoLibraryUsageDescription": "DISCARD accesses your photo library so you can attach existing images or videos to a disaster report."
+      }
     },
     "android": {
+      "package": "com.discard.disastermanagement",
+      "versionCode": 1,
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#101B2D",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "CAMERA",
+        "READ_MEDIA_IMAGES",
+        "READ_MEDIA_VIDEO",
+        "POST_NOTIFICATIONS"
+      ],
       "predictiveBackGestureEnabled": false
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow DISCARD to access your location to locate nearby shelters, hospitals, and transmit GPS coordinates during SOS emergencies."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow DISCARD to access your photos and videos to attach evidence to disaster reports.",
+          "cameraPermission": "Allow DISCARD to use the camera to capture disaster photos and videos."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#E53935"
+        }
+      ]
+    ],
+    "extra": {
+      "appName": "DISCARD",
+      "description": "Smart Disaster Management and Emergency Response Application"
     }
   }
 }
